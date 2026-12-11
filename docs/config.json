@@ -1,0 +1,8 @@
+{
+  "network": "sepolia",
+  "chainId": 11155111,
+  "contractAddress": "0xE22b9854Bf34D1B2aaAF70a54F56eD691e6756a8",
+  "deployTxHash": "0x2bf91e0a215d153f022d39f0ff6f566845160b04f44dc133c19c73da2362cb5f",
+  "deployer": "0x85c65f8d326d8Fb52265eF541732be01D4891479",
+  "deployedAt": "2026-12-11T20:21:01.347Z"
+}

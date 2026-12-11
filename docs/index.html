@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ember Duel: Hidden Hand — a confidential card duel on Zama FHEVM</title>
+<meta name="description" content="A two-player card duel where every hand is encrypted onchain. Built for the Zama Developer Program Season 5 (Confidential Gaming)." />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="lantern" aria-hidden="true"><span class="flame"></span></div>
+    <div>
+      <h1>Ember Duel <span class="subtitle">Hidden Hand</span></h1>
+      <p class="tagline">A card duel where nobody can peek — every hand is encrypted onchain with Zama FHEVM.</p>
+    </div>
+  </div>
+  <div class="walletbox">
+    <button id="connectBtn" class="btn primary">Connect wallet</button>
+    <div id="walletInfo" class="walletinfo hidden"></div>
+  </div>
+</header>
+
+<main>
+  <section class="panel" id="lobbyPanel">
+    <h2>Start a duel</h2>
+    <p>You are dealt <strong>7 encrypted cards</strong> (values 1–8). Only you can decrypt your own hand.
+       Each round you both play one card face down; the contract compares the encrypted values and reveals
+       <strong>only who won the round</strong> — never the cards. First to 3 round wins takes the match.</p>
+    <div class="row">
+      <button id="vsHouseBtn" class="btn primary" disabled>Play vs the House (solo)</button>
+      <button id="twoPlayerBtn" class="btn" disabled>Create 2-player game</button>
+    </div>
+    <div class="row joinrow">
+      <input id="joinId" type="number" min="1" placeholder="Game ID to join / load" />
+      <button id="joinBtn" class="btn" disabled>Join game</button>
+      <button id="loadBtn" class="btn ghost" disabled>Load game</button>
+    </div>
+    <p class="hint">Playing needs a Sepolia wallet with a little test ETH.
+      Get free test ETH: <a href="https://faucets.chain.link/ethereum-sepolia" target="_blank" rel="noopener">Chainlink faucet</a> ·
+      <a href="https://sepolia-faucet.pk910.de" target="_blank" rel="noopener">PoW faucet</a></p>
+  </section>
+
+  <section class="panel hidden" id="gamePanel">
+    <div class="scoreboard">
+      <div class="score" id="scoreMe"><span class="who">You</span><span class="pts" id="ptsMe">0</span></div>
+      <div class="roundinfo">
+        <div id="gameTitle">Game #—</div>
+        <div id="roundLabel">Round 1</div>
+        <div id="phaseLabel" class="phase">—</div>
+      </div>
+      <div class="score" id="scoreOpp"><span class="who" id="oppName">Opponent</span><span class="pts" id="ptsOpp">0</span></div>
+    </div>
+
+    <h3 id="oppHandLabel">Opponent's hand — encrypted, unreadable to everyone</h3>
+    <div id="oppHand" class="hand"></div>
+    <div id="oppPlayed" class="playedslot"></div>
+
+    <div id="banner" class="banner hidden"></div>
+
+    <div id="myPlayed" class="playedslot"></div>
+    <h3>Your hand — decrypted locally, visible only to you</h3>
+    <div id="myHand" class="hand"></div>
+
+    <div class="row">
+      <button id="revealBtn" class="btn primary hidden">Reveal round result</button>
+      <button id="timeoutBtn" class="btn ghost hidden">Claim timeout win</button>
+      <button id="refreshBtn" class="btn ghost">Refresh</button>
+    </div>
+    <ol id="log" class="log"></ol>
+  </section>
+
+  <section class="panel explainer">
+    <h2>Why this game needs confidentiality</h2>
+    <ul>
+      <li><strong>Hidden hands are the game.</strong> If card values were public, every round would be decided before it is played — bluffing and timing would be impossible. (Zama's own example: “You cannot play poker when the hole cards are public.”)</li>
+      <li><strong>Dealing is encrypted randomness.</strong> Cards are drawn with FHEVM's <code>FHE.randEuint8</code>; values exist onchain only as ciphertexts.</li>
+      <li><strong>Only you can read your cards.</strong> Each card's ACL allows decryption by its owner alone, via the relayer SDK's EIP-712 user decryption. This page cannot read your opponent's hand — try it: their cards render as ciphertexts because that is all anyone gets.</li>
+      <li><strong>Only the outcome is revealed.</strong> The contract compares ciphertexts branchlessly and publicly decrypts a single value: tie / you / opponent. KMS signatures are verified onchain (<code>FHE.checkSignatures</code>), so results cannot be forged. Losing cards stay secret forever.</li>
+      <li><strong>The House is the contract.</strong> In solo mode the House draws a fresh encrypted card each round from onchain randomness — a lone judge can play a full match.</li>
+    </ul>
+    <p class="hint" id="contractLine">Contract: loading…</p>
+  </section>
+</main>
+
+<footer>
+  <p>Ember Duel: Hidden Hand — built for the Zama Developer Program, Season 5 “Confidential Gaming”.
+     Ember card art direction adapted from Diana's Ember Deck. Testnet only (Sepolia); no real funds, no wagering.</p>
+</footer>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.16.0/dist/ethers.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@zama-fhe/relayer-sdk@0.4.1/bundle/relayer-sdk-js.umd.cjs"></script>
+<script src="app.js"></script>
+</body>
+</html>
